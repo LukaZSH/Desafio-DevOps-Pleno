@@ -1,0 +1,76 @@
+# Node.js
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+.npm
+
+# Build outputs
+dist
+build
+coverage
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDEs
+.vscode
+.idea
+*.sublime-project
+*.sublime-workspace
+.project
+.settings
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Documentation
+README.md
+docs
+*.md
+
+# Tests
+tests
+*.test.js
+*.spec.js
+__tests__
+.nyc_output
+
+# Logs
+logs
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Temporary
+tmp
+temp
+*.tmp
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.circleci
+
+# Other
+.editorconfig
+.eslintrc*
+.prettierrc*
