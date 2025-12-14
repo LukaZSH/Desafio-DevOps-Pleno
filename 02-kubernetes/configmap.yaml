@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nodejs-api-config
+  namespace: nodejs-app
+  labels:
+    app: nodejs-api
+data:
+  # Variáveis de ambiente da aplicação
+  NODE_ENV: "production"
+  PORT: "3000"
+
+  # Database connection
+  DATABASE_HOST: "mysql-service"
+  DATABASE_PORT: "3306"
+
+  # Log level
+  LOG_LEVEL: "info"
+
+  # Application settings
+  MAX_CONNECTIONS: "100"
+  REQUEST_TIMEOUT: "30000"

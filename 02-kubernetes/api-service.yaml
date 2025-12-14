@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nodejs-api-service
+  namespace: nodejs-app
+  labels:
+    app: nodejs-api
+    tier: backend
+  annotations:
+    # Annotations específicas do cloud provider
+    # AWS ELB/ALB
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"  # Network Load Balancer
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+
+    # GCP Load Balancer
+    # cloud.google.com/load-balancer-type: "External"
+
+    # Azure Load Balancer
+    # service.beta.kubernetes.io/azure-load-balancer-internal: "false"
+spec:
+  type: LoadBalancer  # Expõe externamente (para local, usar NodePort)
+
+  selector:
+    app: nodejs-api  # Roteia para pods com este label
+
+  ports:
+  - name: http
+    port: 3000        # Porta do LoadBalancer
+    targetPort: 3000  # Porta do container
+    protocol: TCP
+    # nodePort: 30080  # Porta do node (se type: NodePort)
+
+  # Session affinity (sticky sessions)
+  # sessionAffinity: ClientIP
+  # sessionAffinityConfig:
+  #   clientIP:
+  #     timeoutSeconds: 3600
+
+  # External traffic policy
+  # - Cluster: distribui entre todos os nodes (pode causar hop extra)
+  # - Local: apenas nodes com pods (preserva source IP, mas desbalanceia)
+  externalTrafficPolicy: Cluster
+
+  # IP allocation (opcional, para IP fixo)
+  # loadBalancerIP: "203.0.113.10"
+
+  # Source ranges permitidos (segurança)
+  # loadBalancerSourceRanges:
+  # - "203.0.113.0/24"
+  # - "198.51.100.0/24"

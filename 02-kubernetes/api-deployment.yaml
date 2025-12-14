@@ -1,0 +1,149 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodejs-api
+  namespace: nodejs-app
+  labels:
+    app: nodejs-api
+    tier: backend
+    version: v1.0.0
+spec:
+  # Número inicial de réplicas (HPA vai ajustar conforme necessário)
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nodejs-api
+
+  # Estratégia de rolling update
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # Máximo de pods extras durante update
+      maxUnavailable: 0  # Mínimo de pods disponíveis (zero downtime)
+
+  template:
+    metadata:
+      labels:
+        app: nodejs-api
+        tier: backend
+        version: v1.0.0
+
+    spec:
+      # Anti-affinity para distribuir pods em diferentes nodes (opcional)
+      # affinity:
+      #   podAntiAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #     - weight: 100
+      #       podAffinityTerm:
+      #         labelSelector:
+      #           matchExpressions:
+      #           - key: app
+      #             operator: In
+      #             values:
+      #             - nodejs-api
+      #         topologyKey: kubernetes.io/hostname
+
+      containers:
+      - name: nodejs-api
+        # IMPORTANTE: Trocar para sua imagem real
+        # Exemplo: seu-registry.com/nodejs-api:v1.0.0
+        image: nodejs-api:latest
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 3000
+          name: http
+          protocol: TCP
+
+        # Variáveis de ambiente do ConfigMap
+        envFrom:
+        - configMapRef:
+            name: nodejs-api-config
+
+        # Variáveis de ambiente de Secrets
+        env:
+        - name: DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-user
+
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-password
+
+        - name: DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-database
+
+        # Resources
+        resources:
+          requests:
+            cpu: 100m      # 0.1 CPU (mínimo garantido)
+            memory: 128Mi  # 128 MB (mínimo garantido)
+          limits:
+            cpu: 500m      # 0.5 CPU (máximo permitido)
+            memory: 512Mi  # 512 MB (máximo permitido)
+
+        # Liveness probe - verifica se aplicação está viva
+        # Se falhar 3x, Kubernetes reinicia o pod
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+            scheme: HTTP
+          initialDelaySeconds: 15  # Aguardar app iniciar
+          periodSeconds: 10        # Verificar a cada 10s
+          timeoutSeconds: 3        # Timeout de 3s
+          successThreshold: 1      # 1 sucesso = healthy
+          failureThreshold: 3      # 3 falhas = restart
+
+        # Readiness probe - verifica se app está pronta para receber tráfego
+        # Se falhar, remove pod do Service (não recebe requisições)
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3000
+            scheme: HTTP
+          initialDelaySeconds: 5   # Verificar após 5s
+          periodSeconds: 5         # Verificar a cada 5s
+          timeoutSeconds: 2        # Timeout de 2s
+          successThreshold: 1      # 1 sucesso = ready
+          failureThreshold: 3      # 3 falhas = not ready
+
+        # Startup probe - para apps com inicialização lenta
+        # Desabilita liveness/readiness até app iniciar completamente
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 3000
+            scheme: HTTP
+          initialDelaySeconds: 0
+          periodSeconds: 3
+          timeoutSeconds: 2
+          successThreshold: 1
+          failureThreshold: 10  # 10 tentativas * 3s = 30s para iniciar
+
+        # Security context
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+
+      # Restart policy
+      restartPolicy: Always
+
+      # DNS policy
+      dnsPolicy: ClusterFirst
+
+      # Termination grace period (tempo para graceful shutdown)
+      terminationGracePeriodSeconds: 30

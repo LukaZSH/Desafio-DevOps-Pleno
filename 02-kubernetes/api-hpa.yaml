@@ -1,0 +1,86 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nodejs-api-hpa
+  namespace: nodejs-app
+  labels:
+    app: nodejs-api
+spec:
+  # Deployment alvo
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nodejs-api
+
+  # Limites de réplicas
+  minReplicas: 2   # Mínimo de pods (alta disponibilidade)
+  maxReplicas: 10  # Máximo de pods (controle de custo)
+
+  # Métricas para escalar
+  metrics:
+  # Métrica 1: CPU
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70  # Escala quando CPU média > 70%
+
+  # Métrica 2: Memória
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80  # Escala quando RAM média > 80%
+
+  # Métricas customizadas (requer Prometheus Adapter)
+  # - type: Pods
+  #   pods:
+  #     metric:
+  #       name: http_requests_per_second
+  #     target:
+  #       type: AverageValue
+  #       averageValue: "1000"  # Escala quando > 1000 req/s por pod
+
+  # Comportamento de escala (v2 HPA)
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300  # 5 min - aguarda antes de remover pods
+      policies:
+      - type: Percent
+        value: 50                       # Remove máximo 50% dos pods
+        periodSeconds: 60               # Em janelas de 60s
+      - type: Pods
+        value: 2                        # Ou remove máximo 2 pods
+        periodSeconds: 60               # Em janelas de 60s
+      selectPolicy: Min                 # Escolhe a política mais conservadora
+
+    scaleUp:
+      stabilizationWindowSeconds: 60   # 1 min - aguarda antes de adicionar pods
+      policies:
+      - type: Percent
+        value: 100                      # Adiciona até 100% dos pods atuais
+        periodSeconds: 60               # Em janelas de 60s
+      - type: Pods
+        value: 4                        # Ou adiciona máximo 4 pods
+        periodSeconds: 60               # Em janelas de 60s
+      selectPolicy: Max                 # Escolhe a política mais agressiva
+
+# Como funciona:
+# 1. HPA monitora métricas a cada 15s (padrão)
+# 2. Calcula: desiredReplicas = ceil[currentReplicas * (currentMetricValue / targetMetricValue)]
+# 3. Se CPU = 140% e target = 70%, então desiredReplicas = currentReplicas * 2
+# 4. Respeita min/max replicas e behavior policies
+# 5. Atualiza o Deployment com novo número de réplicas
+#
+# Pré-requisito: Metrics Server instalado
+# kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+#
+# Verificar HPA:
+# kubectl get hpa -n nodejs-app -w
+# kubectl describe hpa nodejs-api-hpa -n nodejs-app
+#
+# Ver métricas:
+# kubectl top pods -n nodejs-app
+# kubectl top nodes

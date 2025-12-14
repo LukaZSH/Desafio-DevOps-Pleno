@@ -1,0 +1,92 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace padrão para todos os recursos
+namespace: nodejs-app
+
+# Prefixo comum para todos os recursos (opcional)
+# namePrefix: prod-
+
+# Labels comuns aplicados a todos os recursos
+commonLabels:
+  project: nodejs-app
+  managed-by: kustomize
+  environment: production
+
+# Annotations comuns
+commonAnnotations:
+  description: "Node.js API with MySQL - DevOps Challenge"
+  maintainer: "devops-team"
+
+# Recursos a serem aplicados (ordem de criação)
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - configmap.yaml
+  - mysql-pvc.yaml
+  - mysql-deployment.yaml
+  - mysql-service.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+  - api-hpa.yaml
+
+# Imagens (permite trocar tags facilmente)
+images:
+  - name: nodejs-api
+    newName: nodejs-api
+    newTag: latest
+  # Para produção, usar tags específicas:
+  # newTag: v1.0.0
+
+# ConfigMap generator (alternativa ao configmap.yaml manual)
+# configMapGenerator:
+#   - name: nodejs-api-config
+#     literals:
+#       - NODE_ENV=production
+#       - PORT=3000
+
+# Secret generator (CUIDADO: não commitar secrets reais)
+# secretGenerator:
+#   - name: mysql-secret
+#     literals:
+#       - mysql-root-password=rootpassword123
+
+# Patches (modificações específicas por ambiente)
+# patchesStrategicMerge:
+#   - patch-production.yaml
+
+# JSON patches (modificações pontuais)
+# patchesJson6902:
+#   - target:
+#       group: apps
+#       version: v1
+#       kind: Deployment
+#       name: nodejs-api
+#     patch: |-
+#       - op: replace
+#         path: /spec/replicas
+#         value: 5
+
+# Replicas (override de réplicas)
+# replicas:
+#   - name: nodejs-api
+#     count: 5
+
+# Como usar:
+# kubectl apply -k 02-kubernetes/
+# kubectl delete -k 02-kubernetes/
+#
+# Ver recursos que serão criados (dry-run):
+# kubectl kustomize 02-kubernetes/
+#
+# Kustomize overlays (múltiplos ambientes):
+# base/
+#   ├── kustomization.yaml
+#   └── ...
+# overlays/
+#   ├── dev/
+#   │   └── kustomization.yaml
+#   ├── staging/
+#   │   └── kustomization.yaml
+#   └── production/
+#       └── kustomization.yaml

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: nodejs-app
+  labels:
+    app: mysql
+spec:
+  accessModes:
+    - ReadWriteOnce  # Apenas um node pode montar (típico para bancos)
+
+  resources:
+    requests:
+      storage: 10Gi  # Tamanho do volume
+
+  # storageClassName define o tipo de disco
+  # Exemplos por cloud provider:
+  # - AWS EKS: gp3 (SSD), io1 (SSD provisionado), st1 (HDD)
+  # - GCP GKE: pd-standard (HDD), pd-ssd (SSD)
+  # - Azure AKS: managed-premium (SSD), managed-standard (HDD)
+  # - Local: standard (minikube/kind)
+  storageClassName: gp3  # Ajustar conforme cloud provider
+
+  # volumeMode: Filesystem é o padrão (também existe Block)
+  volumeMode: Filesystem

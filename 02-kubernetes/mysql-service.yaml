@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service
+  namespace: nodejs-app
+  labels:
+    app: mysql
+    tier: database
+spec:
+  type: ClusterIP  # Apenas acessível dentro do cluster (segurança)
+
+  selector:
+    app: mysql  # Roteia tráfego para pods com este label
+
+  ports:
+  - name: mysql
+    port: 3306        # Porta do Service
+    targetPort: 3306  # Porta do container
+    protocol: TCP
+
+  # ClusterIP fixo (opcional, geralmente deixar vazio para auto-assign)
+  # clusterIP: 10.96.0.10
+
+  # sessionAffinity: ClientIP garante que requisições do mesmo cliente
+  # vão sempre para o mesmo pod (útil para alguns casos)
+  sessionAffinity: None

@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: nodejs-app
+  labels:
+    app: mysql
+    tier: database
+spec:
+  # MySQL geralmente roda com 1 réplica (para múltiplas, usar StatefulSet)
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mysql
+
+  strategy:
+    type: Recreate  # Para bancos com PVC, usar Recreate ao invés de RollingUpdate
+
+  template:
+    metadata:
+      labels:
+        app: mysql
+        tier: database
+
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+
+        ports:
+        - containerPort: 3306
+          name: mysql
+
+        env:
+        # Root password do Secret
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-root-password
+
+        # Database a ser criada
+        - name: MYSQL_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-database
+
+        # Usuário da aplicação
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-user
+
+        # Password do usuário
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-password
+
+        # Resources
+        resources:
+          requests:
+            cpu: 250m      # 0.25 CPU
+            memory: 512Mi  # 512 MB
+          limits:
+            cpu: 1000m     # 1 CPU
+            memory: 2Gi    # 2 GB
+
+        # Volume mount
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: /var/lib/mysql  # Diretório de dados do MySQL
+
+        # Liveness probe - verifica se MySQL está respondendo
+        livenessProbe:
+          exec:
+            command:
+            - mysqladmin
+            - ping
+            - -h
+            - localhost
+          initialDelaySeconds: 30  # Aguardar MySQL iniciar
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+
+        # Readiness probe - verifica se MySQL está pronto para conexões
+        readinessProbe:
+          exec:
+            command:
+            - mysqladmin
+            - ping
+            - -h
+            - localhost
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+
+      volumes:
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: mysql-pvc
