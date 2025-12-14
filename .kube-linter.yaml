@@ -1,0 +1,30 @@
+# Configuração do KubeLinter
+# Ferramenta para análise estática de manifestos Kubernetes
+
+checks:
+  # Incluir todos os checks padrão
+  addAllBuiltIn: true
+
+  # Excluir checks específicos (opcional)
+  exclude:
+    - "no-extensions-v1beta"
+    - "unset-cpu-requirements"
+    - "unset-memory-requirements"
+
+# Severidade mínima para falhar o build
+severity: warning
+
+# Customizar checks específicos
+customChecks:
+  - name: "sensitive-host-mounts"
+    template: "sensitive-host-mounts"
+    params:
+      hostPath:
+        - "/var/run/docker.sock"
+        - "/etc/kubernetes"
+
+# Ignorar arquivos específicos
+ignore:
+  - path: "02-kubernetes/secret.yaml"
+    checks:
+      - "no-plain-text-password"

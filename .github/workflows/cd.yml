@@ -1,0 +1,210 @@
+name: CD - Continuous Deployment
+
+on:
+  workflow_run:
+    workflows: ["CI - Continuous Integration"]
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Ambiente para deploy'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  DOCKER_IMAGE: nodejs-api
+  K8S_NAMESPACE: nodejs-app
+
+jobs:
+  # Job 1: Deploy para Staging
+  deploy-staging:
+    name: Deploy Staging
+    runs-on: ubuntu-latest
+    if: |
+      github.event.workflow_run.conclusion == 'success' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging')
+    environment:
+      name: staging
+      url: https://staging-api.example.com
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Update kubeconfig para EKS
+        run: |
+          aws eks update-kubeconfig --name staging-cluster --region us-east-1
+
+      - name: Criar namespace se não existir
+        run: |
+          kubectl create namespace ${{ env.K8S_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Criar secrets
+        run: |
+          kubectl create secret generic mysql-secret \
+            --from-literal=mysql-root-password=${{ secrets.MYSQL_ROOT_PASSWORD }} \
+            --from-literal=mysql-user=${{ secrets.MYSQL_USER }} \
+            --from-literal=mysql-password=${{ secrets.MYSQL_PASSWORD }} \
+            --from-literal=mysql-database=${{ secrets.MYSQL_DATABASE }} \
+            -n ${{ env.K8S_NAMESPACE }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy para Kubernetes
+        run: |
+          # Atualizar imagem no deployment
+          cd 02-kubernetes
+          kustomize edit set image nodejs-api=${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}:${{ github.sha }}
+
+          # Aplicar manifestos
+          kubectl apply -k . -n ${{ env.K8S_NAMESPACE }}
+
+      - name: Aguardar rollout
+        run: |
+          kubectl rollout status deployment/nodejs-api -n ${{ env.K8S_NAMESPACE }} --timeout=5m
+
+      - name: Verificar health
+        run: |
+          # Obter IP do LoadBalancer
+          LB_IP=$(kubectl get svc nodejs-api-service -n ${{ env.K8S_NAMESPACE }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+
+          # Aguardar LoadBalancer estar pronto
+          for i in {1..30}; do
+            if [ -n "$LB_IP" ]; then
+              break
+            fi
+            echo "Aguardando LoadBalancer... ($i/30)"
+            sleep 10
+            LB_IP=$(kubectl get svc nodejs-api-service -n ${{ env.K8S_NAMESPACE }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+          done
+
+          # Testar health endpoint
+          curl -f http://$LB_IP:3000/health || exit 1
+          curl -f http://$LB_IP:3000/ready || exit 1
+
+      - name: Smoke tests
+        run: |
+          LB_IP=$(kubectl get svc nodejs-api-service -n ${{ env.K8S_NAMESPACE }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+
+          # Testar endpoints principais
+          curl -f http://$LB_IP:3000/ || exit 1
+          curl -f http://$LB_IP:3000/info || exit 1
+
+          echo "Smoke tests passed!"
+
+  # Job 2: Deploy para Produção (requer aprovação)
+  deploy-production:
+    name: Deploy Production
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production'
+    environment:
+      name: production
+      url: https://api.example.com
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Update kubeconfig para EKS
+        run: |
+          aws eks update-kubeconfig --name production-cluster --region us-east-1
+
+      - name: Backup configuração atual
+        run: |
+          kubectl get deployment nodejs-api -n ${{ env.K8S_NAMESPACE }} -o yaml > deployment-backup.yaml
+
+      - name: Upload backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-backup-${{ github.sha }}
+          path: deployment-backup.yaml
+          retention-days: 30
+
+      - name: Deploy Blue/Green
+        run: |
+          # Criar deployment green
+          cd 02-kubernetes
+          kustomize edit set image nodejs-api=${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE }}:${{ github.sha }}
+
+          # Aplicar nova versão
+          kubectl apply -k . -n ${{ env.K8S_NAMESPACE }}
+
+      - name: Aguardar rollout
+        run: |
+          kubectl rollout status deployment/nodejs-api -n ${{ env.K8S_NAMESPACE }} --timeout=10m
+
+      - name: Smoke tests produção
+        run: |
+          LB_IP=$(kubectl get svc nodejs-api-service -n ${{ env.K8S_NAMESPACE }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+
+          # Testes críticos
+          curl -f http://$LB_IP:3000/health || exit 1
+          curl -f http://$LB_IP:3000/ready || exit 1
+          curl -f http://$LB_IP:3000/ || exit 1
+
+          echo "Production deployment successful!"
+
+      - name: Notificar deploy bem-sucedido
+        if: success()
+        run: |
+          echo "Deploy to production completed successfully"
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"Deploy to production completed!"}' \
+          #   ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  # Job 3: Rollback automático em caso de falha
+  rollback:
+    name: Rollback
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, deploy-production]
+    if: failure()
+
+    steps:
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Rollback deployment
+        run: |
+          kubectl rollout undo deployment/nodejs-api -n ${{ env.K8S_NAMESPACE }}
+          kubectl rollout status deployment/nodejs-api -n ${{ env.K8S_NAMESPACE }}
+
+      - name: Notificar rollback
+        run: |
+          echo "Rollback executed due to deployment failure"
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"Rollback executed!"}' \
+          #   ${{ secrets.SLACK_WEBHOOK_URL }}
