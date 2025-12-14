@@ -114,7 +114,7 @@ temp/
 *.sql
 *.sqlite
 *.db
-!04-database/sql/*.sql
+!04-database/sql/**/*.sql
 
 # Monitoring data
 prometheus-data/

@@ -1,0 +1,58 @@
+# Copiar para terraform.tfvars e ajustar valores
+# IMPORTANTE: Não commitar terraform.tfvars com valores reais!
+
+# AWS Configuration
+aws_region = "us-east-1"
+environment = "staging" # ou "production"
+project_name = "nodejs-api"
+
+# VPC Configuration
+vpc_cidr = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
+
+# RDS Configuration
+db_identifier = "" # vazio usa padrão: ${project_name}-${environment}-mysql
+db_name = "myapp"
+db_username = "admin"
+db_password = "CHANGE-ME-STRONG-PASSWORD-HERE" # Usar AWS Secrets Manager em produção
+
+# Instance
+db_instance_class = "db.t3.small" # staging: db.t3.small, production: db.t3.medium ou maior
+db_allocated_storage = 20
+db_max_allocated_storage = 100
+
+# Engine
+db_engine_version = "8.0.35"
+
+# High Availability
+db_multi_az = false # staging: false, production: true
+
+# Backup
+db_backup_retention_period = 7 # staging: 7, production: 30
+db_backup_window = "03:00-04:00" # UTC
+db_maintenance_window = "sun:04:00-sun:05:00" # UTC
+
+# Protection
+db_deletion_protection = false # staging: false, production: true
+db_skip_final_snapshot = true # staging: true, production: false
+
+# Monitoring
+db_performance_insights_enabled = false # staging: false, production: true
+db_performance_insights_retention_period = 7
+db_enabled_cloudwatch_logs_exports = ["error", "general", "slowquery"]
+db_monitoring_interval = 60 # 0 = disabled, 1/5/10/15/30/60
+
+# Security
+allowed_cidr_blocks = [
+  # "10.0.0.0/16", # VPC CIDR (se precisar acesso de toda VPC)
+]
+allowed_security_group_ids = [
+  # "sg-xxxxxxxxx", # Security group do EKS nodes
+]
+
+# Tags
+tags = {
+  Team = "DevOps"
+  CostCenter = "Engineering"
+  Backup = "Daily"
+}
