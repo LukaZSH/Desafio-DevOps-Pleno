@@ -4,6 +4,10 @@
 
 A arquitetura proposta para a aplicação Node.js em produção na AWS foi desenhada considerando alta disponibilidade, escalabilidade automática, segurança e observabilidade. A solução utiliza serviços gerenciados da AWS para reduzir a complexidade operacional e garantir a resiliência da aplicação.
 
+## Diagrama da Arquitetura
+
+![Arquitetura AWS - Aplicação Node.js](./Arquitetura-desafio-devops-pleno.excalidraw.svg)
+
 ## Componentes da Arquitetura
 
 ### Camada de Rede
