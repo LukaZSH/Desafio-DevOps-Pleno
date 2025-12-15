@@ -2,7 +2,7 @@
 
 Provisionamento de database MySQL na AWS usando RDS com Infrastructure as Code (Terraform).
 
-## 📁 Estrutura
+## Estrutura
 
 ```
 04-database/
@@ -19,7 +19,7 @@ Provisionamento de database MySQL na AWS usando RDS com Infrastructure as Code (
 └── README.md
 ```
 
-## 🚀 Deploy com Terraform
+## Deploy com Terraform
 
 ### 1. Configurar variáveis
 
@@ -70,7 +70,7 @@ terraform output db_instance_endpoint
 terraform output db_connection_string
 ```
 
-## 🗄️ Recursos Provisionados
+## Recursos Provisionados
 
 - **VPC** (10.0.0.0/16) com 3 AZs
 - **Subnets Públicas** e **Privadas**
@@ -80,7 +80,7 @@ terraform output db_connection_string
 - **CloudWatch Alarms** (CPU, Memória, Storage, Conexões)
 - **Read Replica** (apenas production)
 
-## 🔍 Comandos SQL de Verificação
+## Comandos SQL de Verificação
 
 ### 1. Verificar status do servidor
 
@@ -142,20 +142,20 @@ SELECT 'Connection OK' AS status;
 mysql -h <endpoint> -u admin -p < sql/queries/health_check.sql
 ```
 
-## 🔐 Checklist de Segurança
+## Checklist de Segurança
 
-- ✅ **Encryption at rest** (KMS)
-- ✅ **Encryption in transit** (SSL/TLS)
-- ✅ **Multi-AZ** para alta disponibilidade
-- ✅ **Backup automático** (30 dias)
-- ✅ **Security Groups** restritivos (apenas EKS)
-- ✅ **IAM Authentication** habilitado
-- ✅ **Private subnets** (sem acesso público)
-- ✅ **Deletion Protection** ativado
-- ✅ **CloudWatch Logs** habilitado (error, general, slowquery)
-- ✅ **Performance Insights** ativado
+- **Encryption at rest** (KMS)
+- **Encryption in transit** (SSL/TLS)
+- **Multi-AZ** para alta disponibilidade
+- **Backup automático** (30 dias)
+- **Security Groups** restritivos (apenas EKS)
+- **IAM Authentication** habilitado
+- **Private subnets** (sem acesso público)
+- **Deletion Protection** ativado
+- **CloudWatch Logs** habilitado (error, general, slowquery)
+- **Performance Insights** ativado
 
-## 📚 Referências
+## Referências
 
 - [AWS RDS MySQL Documentation](https://docs.aws.amazon.com/rds/latest/UserGuide/CHAP_MySQL.html)
 - [Terraform AWS Provider - RDS](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/db_instance)

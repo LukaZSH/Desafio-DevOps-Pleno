@@ -2,20 +2,20 @@
 
 > Solução completa demonstrando boas práticas de containerização, orquestração Kubernetes, CI/CD, cloud infrastructure e troubleshooting.
 
-## 📋 Índice dos Testes
+## Índice dos Testes
 
 | # | Teste | Descrição | Status | Documentação |
 |---|-------|-----------|--------|--------------|
-| 1 | **Docker** | Dockerfile otimizado para Node.js | ✅ | [01-docker/](./01-docker/) |
-| 2 | **Kubernetes** | Manifests YAML completos | ✅ | [02-kubernetes/](./02-kubernetes/) |
-| 3 | **CI/CD** | Pipeline GitHub Actions | ✅ | [03-cicd/](./03-cicd/) |
-| 4 | **Database** | AWS RDS MySQL com segurança | ✅ | [04-database/](./04-database/) |
-| 5 | **Troubleshooting** | Resolução de problemas em produção | ✅ | [05-troubleshooting/](./05-troubleshooting/) |
-| 6 | **Arquitetura** | Arquitetura AWS escalável | ✅ | [06-architecture/](./06-architecture/) |
+| 1 | **Docker** | Dockerfile otimizado para Node.js | Completo | [01-docker/](./01-docker/) |
+| 2 | **Kubernetes** | Manifests YAML completos | Completo | [02-kubernetes/](./02-kubernetes/) |
+| 3 | **CI/CD** | Pipeline GitHub Actions | Completo | [03-ci-cd/](./03-ci-cd/) |
+| 4 | **Database** | AWS RDS MySQL com segurança | Completo | [04-database/](./04-database/) |
+| 5 | **Troubleshooting** | Resolução de problemas em produção | Completo | [05-troubleshooting/](./05-troubleshooting/) |
+| 6 | **Arquitetura** | Arquitetura AWS escalável | Completo | [06-arquitetura/](./06-arquitetura/) |
 
 ---
 
-## 🚀 Visão Geral da Solução
+## Visão Geral da Solução
 
 Este repositório contém a solução completa para o desafio técnico DevOps Pleno, demonstrando:
 
@@ -28,58 +28,58 @@ Este repositório contém a solução completa para o desafio técnico DevOps Pl
 
 ---
 
-## 🏆 Highlights
+## Highlights
 
 ### Teste 1 - Docker
-- ✅ Multi-stage build (deps → build → production)
-- ✅ Alpine Linux (~120MB vs ~350MB)
-- ✅ Security: execução como usuário não-root
-- ✅ Layer caching otimizado
-- ✅ .dockerignore configurado
+- Multi-stage build (deps → build → production)
+- Alpine Linux (~120MB vs ~350MB)
+- Security: execução como usuário não-root
+- Layer caching otimizado
+- .dockerignore configurado
 
 ### Teste 2 - Kubernetes
-- ✅ Deployment com rolling updates (zero downtime)
-- ✅ Liveness e Readiness probes
-- ✅ Resource limits e requests definidos
-- ✅ ConfigMaps e Secrets para configuração
-- ✅ PersistentVolumes para logs
-- ✅ HPA (Horizontal Pod Autoscaler)
+- Deployment com rolling updates (zero downtime)
+- Liveness e Readiness probes
+- Resource limits e requests definidos
+- ConfigMaps e Secrets para configuração
+- PersistentVolumes para logs
+- HPA (Horizontal Pod Autoscaler)
 
 ### Teste 3 - CI/CD
-- ✅ Pipeline com 4 stages (test → build → deploy → notify)
-- ✅ Versionamento semântico automático
-- ✅ Build cache para otimização
-- ✅ Multi-platform images (amd64/arm64)
-- ✅ Secrets management via GitHub Secrets
-- ✅ Ambientes separados (staging/production)
+- Pipeline com 4 stages (test → build → deploy → notify)
+- Versionamento semântico automático
+- Build cache para otimização
+- Multi-platform images (amd64/arm64)
+- Secrets management via GitHub Secrets
+- Ambientes separados (staging/production)
 
 ### Teste 4 - Database
-- ✅ Terraform para provisionamento RDS
-- ✅ Multi-AZ para alta disponibilidade
-- ✅ Encryption at rest (KMS) e in transit (SSL/TLS)
-- ✅ Backup automático (30 dias)
-- ✅ Security Groups restritivos
-- ✅ IAM Database Authentication
-- ✅ Performance Insights habilitado
+- Terraform para provisionamento RDS
+- Multi-AZ para alta disponibilidade
+- Encryption at rest (KMS) e in transit (SSL/TLS)
+- Backup automático (30 dias)
+- Security Groups restritivos
+- IAM Database Authentication
+- Performance Insights habilitado
 
 ### Teste 5 - Troubleshooting
-- ✅ Runbook completo de incident response
-- ✅ Scripts de diagnóstico automatizados
-- ✅ Estratégia de rollback documentada
-- ✅ Melhorias de médio/longo prazo
-- ✅ Implementação de observabilidade
+- Runbook completo de incident response
+- Scripts de diagnóstico automatizados
+- Estratégia de rollback documentada
+- Melhorias de médio/longo prazo
+- Implementação de observabilidade
 
 ### Teste 6 - Arquitetura
-- ✅ Diagrama de arquitetura AWS completo
-- ✅ Load Balancing (ALB) multi-AZ
-- ✅ Auto Scaling (EKS Node Groups + HPA)
-- ✅ Monitoramento (CloudWatch + Prometheus)
-- ✅ Estimativa de custos (~$600/mês)
-- ✅ IaC completo com Terraform
+- Diagrama de arquitetura AWS completo
+- Load Balancing (ALB) multi-AZ
+- Auto Scaling (EKS Node Groups + HPA)
+- Monitoramento (CloudWatch + Prometheus)
+- Estimativa de custos (~$600/mês)
+- IaC completo com Terraform
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 ### Containers & Orquestração
 - **Docker** - Containerização com multi-stage builds
@@ -107,27 +107,25 @@ Este repositório contém a solução completa para o desafio técnico DevOps Pl
 
 ---
 
-## 📁 Estrutura do Repositório
+## Estrutura do Repositório
 
 ```
 desafio-devops-pleno/
 │
 ├── 01-docker/              # Teste 1 - Dockerfile otimizado
 ├── 02-kubernetes/          # Teste 2 - Manifests K8s
-├── 03-cicd/                # Teste 3 - GitHub Actions
+├── 03-ci-cd/               # Teste 3 - GitHub Actions
 ├── 04-database/            # Teste 4 - AWS RDS
 ├── 05-troubleshooting/     # Teste 5 - Resolução de problemas
-├── 06-architecture/        # Teste 6 - Arquitetura AWS
-├── monitoring/             # Configurações de monitoramento
-├── scripts/                # Scripts utilitários
-└── docs/                   # Documentação adicional
+├── 06-arquitetura/         # Teste 6 - Arquitetura AWS
+└── .github/workflows/      # Workflows CI/CD
 ```
 
 Cada diretório contém seu próprio `README.md` com detalhes específicos da implementação.
 
 ---
 
-## 🚦 Como Usar Este Repositório
+## Como Usar Este Repositório
 
 ### Pré-requisitos
 
@@ -167,7 +165,7 @@ kubectl get pods -w
 
 ---
 
-## 📊 Estimativa de Custos AWS
+## Estimativa de Custos AWS
 
 | Componente | Especificação | Custo Mensal (us-east-1) |
 |------------|---------------|--------------------------|
@@ -185,7 +183,7 @@ kubectl get pods -w
 
 ---
 
-## 🎯 Decisões Técnicas e Trade-offs
+## Decisões Técnicas e Trade-offs
 
 ### Por que Alpine Linux?
 - **Prós**: Imagem minimalista (~5MB), menos vulnerabilidades, startup rápido
@@ -211,46 +209,48 @@ kubectl get pods -w
 
 ---
 
-## 📚 Documentação Adicional
+## Documentação Adicional
 
-- [Boas Práticas Docker](./docs/DOCKER_BEST_PRACTICES.md)
-- [Kubernetes Patterns](./docs/K8S_PATTERNS.md)
-- [Estratégia de Versionamento](./03-cicd/docs/VERSIONING_STRATEGY.md)
-- [Security Checklist](./04-database/docs/SECURITY_CHECKLIST.md)
-- [Incident Response](./05-troubleshooting/INCIDENT_RESPONSE.md)
-- [Architecture Decisions](./docs/DECISIONS.md)
+Cada pasta de teste contém seu próprio README.md com documentação detalhada:
+
+- [01-docker/README.md](./01-docker/README.md) - Boas práticas Docker e otimizações
+- [02-kubernetes/README.md](./02-kubernetes/README.md) - Conceitos Kubernetes e configurações
+- [03-ci-cd/README.md](./03-ci-cd/README.md) - Estratégias de CI/CD e versionamento
+- [04-database/README.md](./04-database/README.md) - Configuração RDS e segurança
+- [05-troubleshooting/README.md](./05-troubleshooting/README.md) - Incident response e troubleshooting
+- [06-arquitetura/Solução-Arquitetura.md](./06-arquitetura/Solução-Arquitetura.md) - Decisões de arquitetura AWS
 
 ---
 
-## 🔒 Segurança
+## Segurança
 
 Este repositório segue as seguintes práticas de segurança:
 
-- ✅ Nenhum secret ou credencial commitado
-- ✅ Secrets de exemplo usam placeholders
-- ✅ .gitignore configurado para prevenir vazamentos
-- ✅ Imagens Docker escaneadas com Trivy
-- ✅ Least privilege em IAM roles
-- ✅ Encryption at rest e in transit
-- ✅ Network policies configuradas
-- ✅ Security groups restritivos
+- Nenhum secret ou credencial commitado
+- Secrets de exemplo usam placeholders
+- .gitignore configurado para prevenir vazamentos
+- Imagens Docker escaneadas com Trivy
+- Least privilege em IAM roles
+- Encryption at rest e in transit
+- Network policies configuradas
+- Security groups restritivos
 
 ---
 
-## 📝 Licença
+## Licença
 
 Este projeto foi desenvolvido para fins de avaliação técnica.
 
 ---
 
-## 👤 Autor
+## Autor
 
 **Luka**
-- GitHub: [@seu-usuario](https://github.com/seu-usuario)
+- GitHub: [@LukaZSH](https://github.com/LukaZSH/)
 
 ---
 
-## 🙏 Agradecimentos
+## Agradecimentos
 
 Documentação consultada:
 - [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
